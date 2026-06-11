@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a56db">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Record of Loss — Blueprint Claims</title>
+<style>
+  :root{
+    --primary:#1a56db; --primary-dark:#1343b8; --accent:#eff4ff;
+    --bg:#f5f6fa; --card:#fff; --border:#dde1ea;
+    --text:#111827; --muted:#6b7280; --muted2:#94a3b8;
+    --green:#16a34a; --green-light:#dcfce7;
+    --red:#dc2626; --red-light:#fee2e2;
+    --yellow:#d97706; --yellow-light:#fef3c7;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{overscroll-behavior-y:contain;}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:86px;-webkit-font-smoothing:antialiased;}
+
+  /* Header */
+  header{background:#fff;padding:10px 14px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.08);border-bottom:3px solid var(--primary);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .brand-title{font-size:16px;font-weight:900;color:var(--primary);letter-spacing:.3px;line-height:1.1;}
+  .brand-sub{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+  .brand-tag{font-size:10px;color:var(--muted);font-weight:500;font-style:italic;}
+  .header-actions{display:flex;gap:6px;}
+  .icon-btn{width:40px;height:40px;border-radius:10px;background:#f1f5f9;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);}
+  .icon-btn:hover{background:#e2e8f0;color:var(--text);}
+  .icon-btn svg{width:20px;height:20px;}
+
+  /* Progress */
+  .progress-wrap{background:#fff;padding:8px 14px;border-bottom:1px solid var(--border);}
+  .progress-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+  .progress-label{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .progress-count{font-size:11px;font-weight:800;color:var(--primary);}
+  .progress-bar-track{height:5px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,#1a56db,#60a5fa);border-radius:99px;transition:width .25s ease;}
+
+  /* Stepper */
+  .stepper{display:flex;align-items:flex-start;justify-content:space-between;background:#fff;border-bottom:2px solid var(--border);padding:10px 6px 8px;overflow-x:auto;scrollbar-width:none;gap:0;}
+  .stepper::-webkit-scrollbar{display:none;}
+  .step{flex-shrink:0;padding:0 4px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:54px;font-family:inherit;}
+  .step-num{width:30px;height:30px;border-radius:50%;background:#e5e7eb;color:var(--muted);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+  .step-num svg{width:16px;height:16px;}
+  .step-label{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:.2px;}
+  .step.done .step-num{background:var(--green);color:#fff;}
+  .step.done .step-label{color:var(--text);}
+  .step.active .step-num{background:var(--primary);color:#fff;box-shadow:0 0 0 4px rgba(26,86,219,.16);}
+  .step.active .step-label{color:var(--primary);font-weight:800;}
+  .step-sep{flex:1;min-width:14px;display:flex;align-items:center;justify-content:center;color:var(--muted2);margin-top:8px;}
+  .step-sep svg{width:18px;height:18px;}
+  .step.done + .step-sep svg{color:var(--green);}
+
+  /* Content */
+  .content{padding:14px;max-width:720px;margin:0 auto;}
+  .panel{display:none;animation:panelIn .22s ease;}
+  .panel.active{display:block;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  /* Card */
+  .card{background:var(--card);border-radius:var(--radius);border:1px solid #e5e7eb;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;}
+  .card-h{background:var(--accent);padding:10px 14px;font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .card-h svg{width:16px;height:16px;}
+  .card-b{padding:14px;}
+  .card-hint{font-size:11px;color:var(--muted);margin-top:2px;font-style:italic;text-transform:none;letter-spacing:0;font-weight:500;}
+
+  /* Fields */
+  label.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px;}
+  .req{color:var(--red);margin-left:2px;}
+  input[type=text],input[type=tel],input[type=email],input[type=number],textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;background:#fff;color:var(--text);font-family:inherit;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;min-height:44px;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.12);}
+  textarea{resize:vertical;min-height:72px;line-height:1.45;}
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+  .row{display:flex;gap:10px;}
+  .row > .field{flex:1;min-width:0;}
+
+  /* Input-with-action (mic, gps, copy) */
+  .input-wrap{position:relative;}
+  .input-wrap textarea,.input-wrap input{padding-right:44px;}
+  .input-action{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:8px;background:#f1f5f9;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);}
+  .input-action:hover{background:#e2e8f0;color:var(--primary);}
+  .input-action svg{width:18px;height:18px;}
+  .input-action.recording{background:var(--red);color:#fff;animation:pulse 1.2s ease infinite;}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(220,38,38,.3);}}
+
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{padding:9px 14px;border:1.5px solid var(--border);border-radius:22px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);user-select:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;transition:all .12s;}
+  .chip:hover{border-color:var(--primary);color:var(--primary);}
+  .chip.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .chip-icon{font-size:15px;line-height:1;}
+  .chip.accent-red.active{background:var(--red);border-color:var(--red);}
+  .chip.accent-green.active{background:var(--green);border-color:var(--green);}
+  .chip.accent-orange.active{background:#ea580c;border-color:#ea580c;}
+
+  /* Yes / No toggles */
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .yn-btn{padding:10px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted);user-select:none;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .12s;}
+  .yn-btn:hover{border-color:var(--primary);}
+  .yn-btn.yes.active{background:var(--green-light);border-color:var(--green);color:var(--green);}
+  .yn-btn.no.active{background:#f1f5f9;border-color:var(--muted2);color:var(--text);}
+  .yn-btn svg{width:18px;height:18px;}
+
+  /* Question block */
+  .q{background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
+  .q-text{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.35;}
+  .q-reveal{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none;}
+  .q-reveal.show{display:block;animation:reveal .2s ease;}
+  @keyframes reveal{from{opacity:0;max-height:0;}to{opacity:1;max-height:600px;}}
+
+  /* Loss type tiles */
+  .loss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .loss-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:2px solid var(--border);border-radius:10px;background:#fff;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;min-height:76px;user-select:none;text-align:center;transition:all .12s;}
+  .loss-tile .lt-emoji{font-size:24px;line-height:1;}
+  .loss-tile.active{border-color:var(--primary);background:var(--accent);color:var(--primary);}
+  .loss-tile.active.water{border-color:#0ea5e9;background:#e0f2fe;color:#0369a1;}
+  .loss-tile.active.fire{border-color:var(--red);background:var(--red-light);color:var(--red);}
+  .loss-tile.active.wind{border-color:#7c3aed;background:#ede9fe;color:#6d28d9;}
+  .loss-tile.active.mold{border-color:var(--green);background:var(--green-light);color:var(--green);}
+  .loss-tile.active.theft{border-color:#0f766e;background:#ccfbf1;color:#0f766e;}
+
+  /* Floor pills */
+  .segmented{display:flex;gap:0;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+  .seg{flex:1;padding:10px;background:#fff;border:none;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;border-right:1.5px solid var(--border);min-height:44px;transition:all .12s;}
+  .seg:last-child{border-right:none;}
+  .seg.active{background:var(--primary);color:#fff;}
+
+  /* Photo upload */
+  .photo-add{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:2px dashed var(--border);border-radius:10px;background:#fafbfc;cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;min-height:64px;}
+  .photo-add:hover{border-color:var(--primary);color:var(--primary);background:var(--accent);}
+  .photo-add svg{width:22px;height:22px;}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px;}
+  .photo-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f1f5f9;}
+  .photo-item img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-rm{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1;}
+
+  /* Bottom nav */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;z-index:200;box-shadow:0 -2px 12px rgba(0,0,0,.08);gap:10px;}
+  .btn{min-height:48px;padding:10px 16px;border-radius:10px;border:none;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .12s;font-family:inherit;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-primary:disabled{background:var(--muted2);cursor:not-allowed;}
+  .btn-ghost{background:#f1f5f9;color:var(--text);}
+  .btn-ghost:hover{background:#e2e8f0;}
+  .btn-send{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;flex:1;}
+  .btn-send:hover{filter:brightness(1.05);}
+  .btn svg{width:18px;height:18px;}
+
+  /* Review block */
+  .review{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:13px;line-height:1.55;}
+  .review h4{font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--accent);}
+  .review h4:first-child{margin-top:0;}
+  .review .r-row{display:flex;gap:8px;padding:3px 0;}
+  .review .r-k{color:var(--muted);font-weight:600;min-width:120px;flex-shrink:0;}
+  .review .r-v{color:var(--text);font-weight:600;flex:1;word-break:break-word;}
+  .review .r-v.empty{color:var(--muted2);font-style:italic;font-weight:500;}
+  .review .r-v.multi{white-space:pre-wrap;}
+
+  /* Toast */
+  .toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) translateY(-20px);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:all .25s;z-index:500;max-width:90vw;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.err{background:var(--red);}
+  .toast.ok{background:var(--green);}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.55);display:none;align-items:flex-end;justify-content:center;z-index:400;}
+  .modal-bg.show{display:flex;}
+  .modal{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:600px;max-height:80vh;overflow-y:auto;padding:18px;}
+  .modal h3{font-size:16px;font-weight:800;margin-bottom:6px;}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+  .modal .modal-actions{display:flex;gap:8px;margin-top:14px;}
+  .modal .modal-actions .btn{flex:1;}
+
+  @media (min-width:600px){
+    .content{padding:18px;}
+    .loss-grid{grid-template-columns:repeat(6,1fr);}
+  }
+  /* Print modal — full-screen overlay showing the printable view */
+  .print-modal{position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;display:none;overflow:auto;padding:20px 0 60px;}
+  .print-modal.show{display:block;}
+  .print-modal-bar{position:sticky;top:0;background:#1a56db;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:10;flex-wrap:wrap;gap:10px;}
+  .print-modal-bar h3{font-size:14px;font-weight:800;letter-spacing:.3px;}
+  .print-modal-bar p{font-size:11px;opacity:.85;margin-top:2px;font-weight:500;}
+  .print-modal-actions{display:flex;gap:8px;}
+  .print-modal-actions button{background:#fff;color:#1a56db;border:none;padding:8px 16px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;}
+  .print-modal-actions button.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);}
+  .print-modal-actions button:hover{filter:brightness(1.05);}
+  .print-modal-doc{background:#fff;max-width:8.5in;margin:20px auto;padding:0;box-shadow:0 8px 32px rgba(0,0,0,.4);border-radius:4px;overflow:hidden;font-family:'Inter',-apple-system,sans-serif;}
+  /* Printable summary — fits one Letter page */
+  .print-area{position:absolute;left:-10000px;top:0;width:780px;background:#fff;font-family:'Inter',-apple-system,sans-serif;}
+  .pr-doc{width:100%;padding:18px 22px;color:#111;background:#fff;box-sizing:border-box;}
+  .pr-header{border-bottom:2px solid #1a56db;padding-bottom:6px;margin-bottom:8px;}
+  .pr-title{font-size:18px;font-weight:900;color:#1a56db;letter-spacing:.8px;line-height:1;}
+  .pr-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;}
+  .pr-sub{font-size:8.5px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+  .pr-date{font-size:8.5px;color:#6b7280;}
+  .pr-subject{font-size:11px;font-weight:700;color:#111;margin-top:3px;}
+  .pr-grid{column-count:2;column-gap:14px;}
+  .pr-sect{margin-bottom:6px;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;}
+  .pr-sect h4{font-size:9px;font-weight:800;color:#1a56db;text-transform:uppercase;letter-spacing:.5px;margin:0 0 3px;padding-bottom:2px;border-bottom:1px solid #eff4ff;}
+  .pr-doc .r-row{display:flex;gap:6px;padding:1px 0;font-size:8.5px;line-height:1.35;}
+  .pr-doc .r-k{color:#6b7280;font-weight:600;width:88px;flex-shrink:0;}
+  .pr-doc .r-v{color:#111;font-weight:600;flex:1;word-break:break-word;white-space:pre-wrap;}
+  .pr-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;break-inside:avoid;}
+  .pr-photos img{width:100%;border:1px solid #e5e7eb;border-radius:3px;}
+  .pr-footer{margin-top:8px;padding-top:5px;border-top:1px solid #e5e7eb;font-size:7.5px;color:#6b7280;text-align:center;}
+  @media print{
+    body > *:not(.print-modal){display:none !important;}
+    body{padding:0 !important;background:#fff !important;}
+    .print-modal{position:static !important;background:#fff !important;overflow:visible !important;padding:0 !important;display:block !important;}
+    .print-modal-bar{display:none !important;}
+    .print-modal-doc{box-shadow:none !important;margin:0 !important;max-width:none !important;border-radius:0 !important;}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    .pr-doc{padding:0 !important;}
+    .pr-sect{break-inside:avoid !important;page-break-inside:avoid !important;}
+    .pr-grid{column-count:2 !important;}
+    @page{size:letter portrait;margin:0.35in;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-title">Record of Loss</div>
+    <div class="brand-sub">Blueprint Claims</div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="btn-settings" title="Intake email settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-reset" title="Clear form" aria-label="Clear form">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-row">
+    <span class="progress-label" id="progress-text">Intake</span>
+    <span class="progress-count" id="progress-count">0% complete</span>
+  </div>
+  <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<nav class="stepper" id="stepper">
+  <button class="step active" data-tab="intake">
+    <span class="step-num">1</span>
+    <span class="step-label">Intake</span>
+  </button>
+  <span class="step-sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+  <button class="step" data-tab="insured">
+    <span class="step-num">2</span>
+    <span class="step-label">Insured Info</span>
+  </button>
+  <span class="step-sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+  <button class="step" data-tab="claim">
+    <span class="step-num">3</span>
+    <span class="step-label">Claim Info</span>
+  </button>
+  <span class="step-sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+  <button class="step" data-tab="send">
+    <span class="step-num">4</span>
+    <span class="step-label">Send</span>
+  </button>
+</nav>
+
+<div class="content">
+
+<!-- =================== INTAKE =================== -->
+<div class="panel active" id="panel-intake">
+
+  <div id="sample-fill-wrap" style="display:none;justify-content:flex-end;margin-bottom:10px;">
+    <button id="btn-sample-fill" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Fill sample data (demo)
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      How did you hear about us?<span class="req">*</span>
+    </div>
+    <div class="card-b">
+      <div class="chips" id="chips-source"></div>
+      <div class="field" id="source-referral-wrap" style="display:none;margin-top:10px;">
+        <label class="fl">Who referred them?</label>
+        <input type="text" id="source-referral" placeholder="Referral name (e.g. Jane Smith)">
+      </div>
+      <div class="field" id="source-other-wrap" style="display:none;margin-top:10px;">
+        <input type="text" id="source-other" placeholder="Specify source…">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="8"/></svg>
+      Who found this claim?<span class="req">*</span>
+    </div>
+    <div class="card-b">
+      <div class="chips" id="chips-finder"></div>
+      <div class="field" id="finder-other-wrap" style="display:none;margin-top:10px;">
+        <label class="fl">Name of adjuster / person</label>
+        <input type="text" id="finder-name" placeholder="e.g. John Smith">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Who will manage this claim?
+    </div>
+    <div class="card-b">
+      <div class="field">
+        <label class="fl">Primary claim manager<span class="req">*</span></label>
+        <input type="text" id="manager" placeholder="Adjuster name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label class="fl">Secondary claim manager<span class="req">*</span></label>
+        <input type="text" id="manager-2" placeholder="Supervisor/co-manager" autocomplete="name">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== INSURED =================== -->
+<div class="panel" id="panel-insured">
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Insured
+    </div>
+    <div class="card-b">
+      <div class="field">
+        <label class="fl">Insured Name<span class="req">*</span></label>
+        <input type="text" id="ins-name" autocomplete="name" placeholder="First &amp; last name">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label class="fl">Phone<span class="req">*</span></label>
+          <input type="tel" id="ins-phone" autocomplete="tel" inputmode="tel" placeholder="(305) 555-1234">
+        </div>
+        <div class="field">
+          <label class="fl">Email<span class="req">*</span></label>
+          <input type="email" id="ins-email" autocomplete="email" inputmode="email" placeholder="name@email.com">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+      Additional Contact
+      <span style="margin-left:auto;font-size:10px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;">Optional</span>
+    </div>
+    <div class="card-b">
+      <div class="field">
+        <label class="fl">Name</label>
+        <input type="text" id="alt-name" placeholder="Spouse, family, property manager…">
+      </div>
+      <div class="row">
+        <div class="field"><label class="fl">Phone</label><input type="tel" id="alt-phone" inputmode="tel" placeholder="(305) 555-1234"></div>
+        <div class="field"><label class="fl">Email</label><input type="email" id="alt-email" inputmode="email" placeholder="name@email.com"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Property Address
+    </div>
+    <div class="card-b">
+      <div class="field">
+        <label class="fl">Property Address<span class="req">*</span></label>
+        <div class="input-wrap">
+          <textarea id="prop-addr" rows="2" placeholder="Street, city, state, zip" autocomplete="street-address"></textarea>
+          <button class="input-action" id="btn-gps" title="Use current location" aria-label="Use current location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+          </button>
+        </div>
+        <div class="card-hint" id="gps-status" style="margin-top:4px;"></div>
+      </div>
+      <div class="field">
+        <label class="fl" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Mailing Address<span class="req">*</span></span>
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;font-weight:600;color:var(--primary);cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="mail-same" style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;">
+            Same as property
+          </label>
+        </label>
+        <textarea id="mail-addr" rows="2" placeholder="Mailing address if different"></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== CLAIM =================== -->
+<div class="panel" id="panel-claim">
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Type of Loss<span class="req">*</span>
+    </div>
+    <div class="card-b">
+      <div class="loss-grid" id="grid-loss-type"></div>
+      <div class="field" id="loss-other-wrap" style="display:none;margin-top:12px;">
+        <input type="text" id="loss-other" placeholder="Describe loss type…">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 22V12h6v10"/><path d="M3 9l9-7 9 7v13H3z"/></svg>
+      Where the loss occurred<span class="req">*</span>
+    </div>
+    <div class="card-b">
+      <div class="chips" id="chips-loss-where"></div>
+      <div class="field" style="margin-top:10px;">
+        <label class="fl">Additional location notes</label>
+        <div class="input-wrap">
+          <textarea id="loss-where-notes" rows="2" placeholder="e.g. Upstairs master bathroom, under vanity"></textarea>
+          <button class="input-action mic-btn" data-target="loss-where-notes" title="Dictate" aria-label="Dictate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      Damages
+    </div>
+    <div class="card-b">
+      <div class="field">
+        <label class="fl">Cause of Loss Description<span class="req">*</span></label>
+        <div class="input-wrap">
+          <textarea id="cause-of-loss" rows="3" placeholder="What caused the loss? e.g. Burst supply line under master vanity, lightning strike, wind-driven rain through ridge vent…"></textarea>
+          <button class="input-action mic-btn" data-target="cause-of-loss" title="Dictate" aria-label="Dictate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="fl">What are the damages?<span class="req">*</span></label>
+        <div class="input-wrap">
+          <textarea id="damages" rows="4" placeholder="Describe what's damaged — rooms, materials, contents, severity."></textarea>
+          <button class="input-action mic-btn" data-target="damages" title="Dictate" aria-label="Dictate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="fl">How did the insured mitigate the damage?<span class="req">*</span></label>
+        <input type="text" id="mitigate-how" placeholder="e.g. Tarped roof, towels &amp; fans, shut water main">
+      </div>
+
+      <div class="q">
+        <div class="q-text">Have any repairs been made?<span class="req">*</span></div>
+        <div class="yn" data-yn="repairs">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-repairs">
+          <label class="fl">What was repaired and by whom?</label>
+          <input type="text" id="repairs-what" placeholder="e.g. Plumber replaced supply line; drywall patched by handyman">
+        </div>
+      </div>
+
+      <div class="q" style="margin-bottom:0;">
+        <div class="q-text">Does the insured suspect mold growth?<span class="req">*</span></div>
+        <div class="yn" data-yn="mold">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-mold">
+          <div class="field"><label class="fl">Where?</label><input type="text" id="mold-where" placeholder="Location of suspected mold"></div>
+          <div class="q" style="margin-bottom:0;">
+            <div class="q-text">Has there been any mold testing?</div>
+            <div class="yn" data-yn="mold-test">
+              <button class="yn-btn yes" data-v="yes">Yes</button>
+              <button class="yn-btn no" data-v="no">No</button>
+            </div>
+            <div class="q-reveal" id="reveal-mold-test">
+              <label class="fl">Testing Company</label>
+              <input type="text" id="mold-test-name" placeholder="Testing company name">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Prior / Supplemental Claims
+    </div>
+    <div class="card-b">
+      <div class="q">
+        <div class="q-text">Is this a supplement to an existing claim?<span class="req">*</span></div>
+        <div class="yn" data-yn="supplemental">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-supplemental">
+          <label class="fl">Original claim # &amp; coverage already received</label>
+          <div class="input-wrap">
+            <textarea id="supplemental-note" rows="2" placeholder="e.g. Claim #12345, $8,200 paid for kitchen — now claiming additional bathroom damage"></textarea>
+            <button class="input-action mic-btn" data-target="supplemental-note" title="Dictate" aria-label="Dictate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-text">Any prior claims at this property that could overlap?<span class="req">*</span></div>
+        <div class="yn" data-yn="prior-claim">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-prior-claim">
+          <label class="fl">Prior loss details &amp; coverage received</label>
+          <div class="input-wrap">
+            <textarea id="prior-claim-note" rows="2" placeholder="e.g. 2023 Hurricane Ian — same roof — $14k paid by Citizens"></textarea>
+            <button class="input-action mic-btn" data-target="prior-claim-note" title="Dictate" aria-label="Dictate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      Claim Filing Status
+    </div>
+    <div class="card-b">
+      <div class="q">
+        <div class="q-text">Has this claim been filed with the carrier?<span class="req">*</span></div>
+        <div class="yn" data-yn="filed">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No — not yet</button>
+        </div>
+        <div class="q-reveal" id="reveal-filed">
+          <label class="fl">Claim Number</label>
+          <input type="text" id="claim-no" placeholder="Claim #">
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-text">Has the IA inspection taken place?<span class="req">*</span></div>
+        <div class="yn" data-yn="inspected">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-inspected">
+          <div class="field"><label class="fl">Inspection date</label><input type="text" id="ia-date" placeholder="e.g. 2026-05-12"></div>
+          <div class="field"><label class="fl">IA name / firm</label><input type="text" id="ia-name" placeholder="Independent adjuster name or firm"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="fl">Company Rep Contact (if available)</label>
+        <input type="text" id="rep-contact" placeholder="Name, phone, email">
+      </div>
+    </div>
+  </div>
+
+  <!-- EMS (conditional — water, fire, mold) -->
+  <div class="card" id="card-ems" style="display:none;">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      EMS — Water / Fire / Mold
+    </div>
+    <div class="card-b">
+      <div class="q">
+        <div class="q-text">Are there receipts or invoices for repairs?</div>
+        <div class="yn" data-yn="receipts">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-receipts">
+          <label class="fl">Add photos of receipts / invoices</label>
+          <input type="file" id="photo-receipts-input" accept="image/*" capture="environment" multiple hidden>
+          <div class="photo-add" id="photo-receipts-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Tap to capture photo
+          </div>
+          <div class="photo-grid" id="photo-receipts-grid"></div>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-text">Have any temporary repairs been made?</div>
+        <div class="yn" data-yn="temp-repairs">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-temp-repairs">
+          <label class="fl">What was done?</label>
+          <input type="text" id="temp-repairs-what" placeholder="e.g. Tarp, board-up, water extraction">
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-text">Has a restoration company been hired?</div>
+        <div class="yn" data-yn="resto-hired">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-resto-hired">
+          <label class="fl">Company Name</label>
+          <input type="text" id="resto-hired-name" placeholder="Restoration company name">
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-text">Are you recommending a restoration company?</div>
+        <div class="yn" data-yn="resto-rec">
+          <button class="yn-btn yes" data-v="yes">Yes</button>
+          <button class="yn-btn no" data-v="no">No</button>
+        </div>
+        <div class="q-reveal" id="reveal-resto-rec">
+          <label class="fl">Company Name</label>
+          <input type="text" id="resto-rec-name" placeholder="Restoration company name">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== SEND =================== -->
+<div class="panel" id="panel-send">
+
+  <!-- Honeypot: invisible to humans, auto-filled by bots. Backend silently
+       discards submissions where this is non-empty. -->
+  <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+    <label>Website (leave blank)<input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Review
+    </div>
+    <div class="card-b">
+      <div class="review" id="review-output"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e67e22" fill-opacity=".15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send to Intake
+    </div>
+    <div class="card-b">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        Sends to <strong id="intake-email-display" style="color:var(--primary);">LOR@blueprint-claims.com</strong>
+        <button id="edit-intake" style="margin-left:6px;background:none;border:none;color:var(--primary);font-weight:700;font-size:12px;cursor:pointer;text-decoration:underline;">change</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-ghost" id="btn-copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Summary
+        </button>
+        <button class="btn btn-ghost" id="btn-print">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div> <!-- /content -->
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <button class="btn btn-ghost" id="btn-prev">← Back</button>
+  <button class="btn btn-primary" id="btn-next">Next →</button>
+  <button class="btn btn-send" id="btn-send" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Send to Intake
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Hidden printable summary (only renders when printing) -->
+<div class="print-area" id="print-area"></div>
+
+<!-- Print preview modal -->
+<div class="print-modal" id="print-modal">
+  <div class="print-modal-bar">
+    <div>
+      <h3>Record of Loss · Print Preview</h3>
+      <p>Click Print → choose <strong>Save as PDF</strong> as the destination</p>
+    </div>
+    <div class="print-modal-actions">
+      <button id="print-modal-print">Print / Save as PDF</button>
+      <button class="secondary" id="print-modal-close">Close</button>
+    </div>
+  </div>
+  <div class="print-modal-doc" id="print-modal-doc"></div>
+</div>
+
+<!-- Copy fallback modal -->
+<div class="modal-bg" id="modal-copy">
+  <div class="modal">
+    <h3>Copy Summary</h3>
+    <p>Tap inside, select all, and copy. Use this to paste into email or notes.</p>
+    <textarea id="copy-text" readonly style="width:100%;height:240px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.4;border:1.5px solid var(--border);border-radius:8px;padding:10px;"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="copy-modal-close">Close</button>
+      <button class="btn btn-primary" id="copy-modal-select">Select All &amp; Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Intake email modal -->
+<div class="modal-bg" id="modal-intake">
+  <div class="modal">
+    <h3>Intake Email</h3>
+    <p>Where should submissions be sent? Stored on this device only.</p>
+    <div class="field">
+      <label class="fl">Primary</label>
+      <input type="email" id="intake-email-input" placeholder="LOR@blueprint-claims.com">
+    </div>
+    <div class="field">
+      <label class="fl">CC (optional, comma-separated)</label>
+      <input type="text" id="intake-cc-input" placeholder="manager@blueprint-claims.com">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========= State ========= */
+const TABS = ['intake','insured','claim','send'];
+const STORAGE_KEY = 'rol_v1';
+const SETTINGS_KEY = 'rol_settings_v1';
+const DEFAULT_INTAKE = 'LOR@blueprint-claims.com';
+
+const state = {
+  tab:'intake',
+  source:null, sourceOther:'', sourceReferral:'',
+  finder:null, finderName:'',
+  manager:'', manager2:'',
+  insName:'', insPhone:'', insEmail:'',
+  altName:'', altPhone:'', altEmail:'',
+  propAddr:'', mailAddr:'', mailSame:false,
+  lossType:null, lossOther:'',
+  lossWhere:[], lossWhereNotes:'',
+  damages:'',
+  yn:{}, // all yes/no answers keyed by name
+  claimNo:'', repContact:'',
+  iaDate:'', iaName:'',
+  supplementalNote:'', priorClaimNote:'',
+  mitigateHow:'', repairsWhat:'',
+  tempRepairsWhat:'', restoHiredName:'', restoRecName:'',
+  moldWhere:'', moldTestName:'',
+  photosReceipts:[],
+  causeOfLoss:'',
+};
+
+let settings = { intake: DEFAULT_INTAKE, cc:'' };
+
+const IS_DEMO = /[?&]demo\b/.test(location.search) || /[?&]preview\b/.test(location.search);
+const IDLE_MS = 30 * 60 * 1000;
+
+/* ========= Data ========= */
+const SOURCES = ['Referral','Google','Billboard','Social Media','Past Client','Other'];
+const FINDERS = [
+  {v:'fpa', label:'BluePrint Lead'},
+  {v:'me', label:'I found it'},
+  {v:'other', label:'Other Adjuster'},
+];
+const LOSS_TYPES = [
+  {v:'water', label:'Water', emoji:'💧'},
+  {v:'fire',  label:'Fire',  emoji:'🔥'},
+  {v:'wind',  label:'Wind/Hail', emoji:'🌪️'},
+  {v:'mold',  label:'Mold',  emoji:'🧫'},
+  {v:'theft', label:'Theft', emoji:'🔓'},
+  {v:'other', label:'Other', emoji:'📝'},
+];
+const LOSS_WHERE = ['Kitchen','Bathroom','Roof','Living Room','Bedroom','Garage','Whole House','Exterior','Other'];
+const EMS_TYPES = ['water','fire','mold'];
+
+/* ========= Init ========= */
+function init(){
+  loadSettings();
+  loadState();
+
+  renderChips('chips-source', SOURCES, 'source', 'single');
+  renderChipsObj('chips-finder', FINDERS, 'finder', 'single');
+  renderLossTypes();
+  renderChips('chips-loss-where', LOSS_WHERE, 'lossWhere', 'multi');
+
+  bindFields();
+  bindYNs();
+  bindTabs();
+  bindNav();
+  bindPhotoUpload('photo-receipts-btn','photo-receipts-input','photo-receipts-grid','photosReceipts');
+  bindGPS();
+  bindMailSame();
+  bindMic();
+  bindIntakeModal();
+  bindReset();
+  bindSendActions();
+  bindSampleFill();
+  bindPrintModal();
+  bindIdleTimer();
+
+  if (IS_DEMO){
+    document.getElementById('sample-fill-wrap').style.display = 'flex';
+    if (!state.insName && !state.lossType) fillSampleData();
+  }
+
+  // ?preview in URL → jump straight to the printable preview modal
+  if (/[?&]preview\b/.test(location.search)){
+    setTimeout(() => {
+      goTab('send');
+      printSummary();
+    }, 200);
+  }
+
+  applyStateToUI();
+  updateAll();
+}
+
+function fillSampleData(){
+  Object.assign(state, {
+    tab: state.tab,
+    source: 'Referral', sourceReferral: 'Jane Smith', sourceOther: '',
+    finder: 'fpa', finderName: '',
+    manager: 'Mike Rodriguez', manager2: 'Sarah Johnson',
+    insName: 'John Sample', insPhone: '(305) 555-0100', insEmail: 'john.sample@email.com',
+    altName: 'Maria Sample', altPhone: '(305) 555-0101', altEmail: 'maria.sample@email.com',
+    propAddr: '123 Demo Street, Miami, FL 33101', mailAddr: '123 Demo Street, Miami, FL 33101', mailSame: true,
+    lossType: 'water', lossOther: '',
+    lossWhere: ['Kitchen','Bathroom'],
+    lossWhereNotes: 'Upstairs master bathroom — water travelled through ceiling into kitchen below',
+    causeOfLoss: 'Burst supply line under master vanity discovered after returning from a 4-day trip',
+    damages: 'Kitchen ceiling drywall collapsed; upper cabinets and granite countertop saturated; LVP flooring buckled across 200 SF. Upstairs master bath vanity, mirror, baseboards, and tile floor affected.',
+    mitigateHow: 'Shut off main water supply, set up fans and dehumidifiers, called restoration company immediately',
+    repairsWhat: '',
+    moldWhere: '', moldTestName: '',
+    claimNo: 'CL-2026-04891', repContact: 'Robert Lee · (305) 555-0145 · rlee@carrier.com',
+    iaDate: '2026-05-15', iaName: 'Smith Adjusting Services',
+    supplementalNote: '', priorClaimNote: '',
+    tempRepairsWhat: 'Water extraction, dehumidifiers running 72 hours, plastic containment installed',
+    restoHiredName: 'ServPro Miami', restoRecName: '',
+    yn: {
+      filed: 'yes',
+      inspected: 'yes',
+      supplemental: 'no',
+      'prior-claim': 'no',
+      repairs: 'no',
+      mold: 'no',
+      'mold-test': 'no',
+      receipts: 'yes',
+      'temp-repairs': 'yes',
+      'resto-hired': 'yes',
+      'resto-rec': 'no',
+    },
+  });
+  applyStateToUI();
+  updateAll();
+  saveState();
+  toast('Sample data filled', 'ok');
+}
+
+function bindSampleFill(){
+  const btn = document.getElementById('btn-sample-fill');
+  if (btn) btn.addEventListener('click', fillSampleData);
+}
+
+/* Idle auto-clear: wipes localStorage after 30 min of inactivity so PII doesn't
+   linger on a shared/unattended device between intakes. */
+let idleTimer;
+function resetIdleTimer(){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    alert('Form cleared after 30 minutes of inactivity. Reloading.');
+    location.reload();
+  }, IDLE_MS);
+}
+function bindIdleTimer(){
+  ['mousedown','keydown','touchstart','scroll','input'].forEach(ev => {
+    document.addEventListener(ev, resetIdleTimer, {passive:true});
+  });
+  resetIdleTimer();
+}
+
+/* ========= Persistence ========= */
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) Object.assign(state, JSON.parse(raw));
+  } catch(e){}
+}
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) Object.assign(settings, JSON.parse(raw));
+  } catch(e){}
+  document.getElementById('intake-email-display').textContent = settings.intake || DEFAULT_INTAKE;
+}
+function saveSettings(){
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e){}
+  document.getElementById('intake-email-display').textContent = settings.intake || DEFAULT_INTAKE;
+}
+
+/* ========= Chips ========= */
+function renderChips(hostId, items, stateKey, mode){
+  const host = document.getElementById(hostId);
+  host.innerHTML = '';
+  items.forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.dataset.v = label;
+    btn.addEventListener('click', () => {
+      if (mode === 'single'){
+        state[stateKey] = state[stateKey] === label ? null : label;
+      } else {
+        const arr = Array.isArray(state[stateKey]) ? state[stateKey] : [];
+        const i = arr.indexOf(label);
+        if (i>-1) arr.splice(i,1); else arr.push(label);
+        state[stateKey] = arr;
+      }
+      syncChipsActive(hostId, stateKey, mode);
+      postUpdate();
+    });
+    host.appendChild(btn);
+  });
+  syncChipsActive(hostId, stateKey, mode);
+}
+function renderChipsObj(hostId, items, stateKey, mode){
+  const host = document.getElementById(hostId);
+  host.innerHTML = '';
+  items.forEach(it => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.type = 'button';
+    btn.textContent = it.label;
+    btn.dataset.v = it.v;
+    btn.addEventListener('click', () => {
+      state[stateKey] = state[stateKey] === it.v ? null : it.v;
+      syncChipsActiveObj(hostId, stateKey);
+      postUpdate();
+    });
+    host.appendChild(btn);
+  });
+  syncChipsActiveObj(hostId, stateKey);
+}
+function syncChipsActive(hostId, stateKey, mode){
+  const host = document.getElementById(hostId);
+  [...host.querySelectorAll('.chip')].forEach(c => {
+    if (mode==='single') c.classList.toggle('active', state[stateKey] === c.dataset.v);
+    else c.classList.toggle('active', Array.isArray(state[stateKey]) && state[stateKey].includes(c.dataset.v));
+  });
+}
+function syncChipsActiveObj(hostId, stateKey){
+  const host = document.getElementById(hostId);
+  [...host.querySelectorAll('.chip')].forEach(c => {
+    c.classList.toggle('active', state[stateKey] === c.dataset.v);
+  });
+}
+
+/* ========= Loss tiles ========= */
+function renderLossTypes(){
+  const host = document.getElementById('grid-loss-type');
+  host.innerHTML = '';
+  LOSS_TYPES.forEach(lt => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'loss-tile';
+    b.dataset.v = lt.v;
+    b.innerHTML = `<span class="lt-emoji">${lt.emoji}</span><span>${lt.label}</span>`;
+    b.addEventListener('click', () => {
+      state.lossType = state.lossType === lt.v ? null : lt.v;
+      syncLossTiles();
+      postUpdate();
+    });
+    host.appendChild(b);
+  });
+  syncLossTiles();
+}
+function syncLossTiles(){
+  const host = document.getElementById('grid-loss-type');
+  [...host.querySelectorAll('.loss-tile')].forEach(t => {
+    const active = state.lossType === t.dataset.v;
+    t.className = 'loss-tile' + (active ? ' active ' + t.dataset.v : '');
+  });
+  document.getElementById('loss-other-wrap').style.display = state.lossType === 'other' ? 'block' : 'none';
+  document.getElementById('card-ems').style.display = EMS_TYPES.includes(state.lossType) ? 'block' : 'none';
+}
+
+/* ========= Yes/No ========= */
+function bindYNs(){
+  document.querySelectorAll('[data-yn]').forEach(grp => {
+    const name = grp.dataset.yn;
+    grp.querySelectorAll('.yn-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.yn[name] = state.yn[name] === btn.dataset.v ? null : btn.dataset.v;
+        syncYN(name);
+        postUpdate();
+      });
+    });
+    syncYN(name);
+  });
+}
+function syncYN(name){
+  document.querySelectorAll(`[data-yn="${name}"] .yn-btn`).forEach(b => {
+    b.classList.toggle('active', state.yn[name] === b.dataset.v);
+  });
+  const reveal = document.getElementById('reveal-' + name);
+  if (reveal) reveal.classList.toggle('show', state.yn[name] === 'yes');
+}
+
+/* ========= Segmented ========= */
+function bindSegmented(hostId, stateKey){
+  const host = document.getElementById(hostId);
+  host.querySelectorAll('.seg').forEach(s => {
+    s.addEventListener('click', () => {
+      state[stateKey] = state[stateKey] === s.dataset.v ? null : s.dataset.v;
+      syncSegmented(hostId, stateKey);
+      postUpdate();
+    });
+  });
+  syncSegmented(hostId, stateKey);
+}
+function syncSegmented(hostId, stateKey){
+  const host = document.getElementById(hostId);
+  host.querySelectorAll('.seg').forEach(s => {
+    s.classList.toggle('active', state[stateKey] === s.dataset.v);
+  });
+}
+
+/* ========= Fields ========= */
+const FIELD_MAP = {
+  'source-other':'sourceOther', 'source-referral':'sourceReferral', 'finder-name':'finderName',
+  'manager':'manager', 'manager-2':'manager2',
+  'ins-name':'insName', 'ins-phone':'insPhone', 'ins-email':'insEmail',
+  'alt-name':'altName', 'alt-phone':'altPhone', 'alt-email':'altEmail',
+  'prop-addr':'propAddr', 'mail-addr':'mailAddr',
+  'loss-other':'lossOther', 'loss-where-notes':'lossWhereNotes',
+  'damages':'damages',
+  'claim-no':'claimNo', 'rep-contact':'repContact',
+  'ia-date':'iaDate', 'ia-name':'iaName',
+  'supplemental-note':'supplementalNote', 'prior-claim-note':'priorClaimNote',
+  'mitigate-how':'mitigateHow',
+  'repairs-what':'repairsWhat',
+  'temp-repairs-what':'tempRepairsWhat',
+  'resto-hired-name':'restoHiredName', 'resto-rec-name':'restoRecName',
+  'mold-where':'moldWhere', 'mold-test-name':'moldTestName',
+  'cause-of-loss':'causeOfLoss',
+};
+function bindFields(){
+  Object.entries(FIELD_MAP).forEach(([id,key]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      state[key] = el.value;
+      if (id === 'ins-phone' || id === 'alt-phone') el.value = formatPhone(el.value);
+      postUpdate();
+    });
+  });
+}
+function formatPhone(v){
+  const d = v.replace(/\D/g,'').slice(0,10);
+  if (d.length < 4) return d;
+  if (d.length < 7) return `(${d.slice(0,3)}) ${d.slice(3)}`;
+  return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+}
+
+/* ========= Mail Same ========= */
+function bindMailSame(){
+  const cb = document.getElementById('mail-same');
+  const mail = document.getElementById('mail-addr');
+  const prop = document.getElementById('prop-addr');
+  cb.addEventListener('change', () => {
+    state.mailSame = cb.checked;
+    if (cb.checked){
+      mail.value = prop.value;
+      state.mailAddr = state.propAddr;
+      mail.disabled = true;
+    } else {
+      mail.disabled = false;
+    }
+    postUpdate();
+  });
+  prop.addEventListener('input', () => {
+    if (cb.checked){
+      mail.value = prop.value;
+      state.mailAddr = state.propAddr;
+    }
+  });
+}
+
+/* ========= GPS ========= */
+function bindGPS(){
+  const btn = document.getElementById('btn-gps');
+  const status = document.getElementById('gps-status');
+  const ta = document.getElementById('prop-addr');
+  btn.addEventListener('click', async () => {
+    if (!navigator.geolocation){
+      status.textContent = 'Geolocation not available.'; return;
+    }
+    status.textContent = 'Locating…';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const {latitude, longitude} = pos.coords;
+      status.textContent = `📍 ${latitude.toFixed(5)}, ${longitude.toFixed(5)} — looking up address…`;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`, {headers:{'Accept-Language':'en'}});
+        const j = await r.json();
+        if (j && j.display_name){
+          ta.value = j.display_name;
+          state.propAddr = j.display_name;
+          status.textContent = '✓ Address filled from GPS — verify before sending.';
+          postUpdate();
+        } else {
+          ta.value = `${latitude}, ${longitude}`;
+          status.textContent = '📍 Coordinates placed — enter full address.';
+        }
+      } catch {
+        ta.value = `${latitude}, ${longitude}`;
+        status.textContent = '📍 Offline — coordinates placed. Enter full address.';
+      }
+    }, err => {
+      status.textContent = 'Could not access location: ' + err.message;
+    }, {enableHighAccuracy:true, timeout:15000});
+  });
+}
+
+/* ========= Mic / Voice ========= */
+function bindMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  document.querySelectorAll('.mic-btn').forEach(btn => {
+    if (!SR){ btn.style.display = 'none'; return; }
+    let rec = null, active = false;
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const target = document.getElementById(targetId);
+      if (active){ rec && rec.stop(); return; }
+      rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = true;
+      const startVal = target.value ? target.value + ' ' : '';
+      let finalText = '';
+      rec.onresult = e => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++){
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += t + ' '; else interim += t;
+        }
+        target.value = startVal + finalText + interim;
+        if (FIELD_MAP[targetId]) state[FIELD_MAP[targetId]] = target.value;
+      };
+      rec.onend = () => {
+        active = false; btn.classList.remove('recording');
+        postUpdate();
+      };
+      rec.onerror = () => {
+        active = false; btn.classList.remove('recording');
+        toast('Dictation failed', 'err');
+      };
+      try { rec.start(); active = true; btn.classList.add('recording'); toast('Listening… tap mic again to stop'); }
+      catch { toast('Could not start dictation','err'); }
+    });
+  });
+}
+
+/* ========= Photos ========= */
+const PHOTO_MAX_BYTES = 15 * 1024 * 1024;   // reject anything obviously too big to be a phone photo
+const PHOTO_MAX_DIM   = 1600;               // resize longest edge
+const PHOTO_QUALITY   = 0.85;               // JPEG quality after re-encode
+
+/* Re-encode through canvas. Side effect we want: strips EXIF (incl. GPS coords
+   on phone photos) — straight FileReader→dataURL preserves all metadata. */
+function processPhoto(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('decode failed'));
+      img.onload = () => {
+        let { width:w, height:h } = img;
+        if (w > PHOTO_MAX_DIM || h > PHOTO_MAX_DIM){
+          const r = Math.min(PHOTO_MAX_DIM/w, PHOTO_MAX_DIM/h);
+          w = Math.round(w*r); h = Math.round(h*r);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', PHOTO_QUALITY));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function bindPhotoUpload(btnId, inputId, gridId, stateKey){
+  const btn = document.getElementById(btnId);
+  const input = document.getElementById(inputId);
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    for (const f of [...input.files]){
+      if (!f.type || !f.type.startsWith('image/')){
+        toast(`Not an image — skipped (${f.name||'file'})`, 'err');
+        continue;
+      }
+      if (f.size > PHOTO_MAX_BYTES){
+        toast(`Photo too large (>15MB) — skipped`, 'err');
+        continue;
+      }
+      try {
+        const dataUrl = await processPhoto(f);
+        state[stateKey].push(dataUrl);
+        renderPhotos(gridId, stateKey);
+        postUpdate();
+      } catch (e){
+        toast('Could not process photo', 'err');
+      }
+    }
+    input.value = '';
+  });
+  renderPhotos(gridId, stateKey);
+}
+function renderPhotos(gridId, stateKey){
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  state[stateKey].forEach((src, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-item';
+    div.innerHTML = `<img src="${src}" alt=""><button class="photo-rm" type="button">×</button>`;
+    div.querySelector('.photo-rm').addEventListener('click', () => {
+      state[stateKey].splice(i,1);
+      renderPhotos(gridId, stateKey);
+      postUpdate();
+    });
+    grid.appendChild(div);
+  });
+}
+
+/* ========= Tabs ========= */
+function bindTabs(){
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    b.addEventListener('click', () => {
+      const targetIdx = TABS.indexOf(b.dataset.tab);
+      const currentIdx = TABS.indexOf(state.tab);
+      if (targetIdx > currentIdx){
+        for (let i = currentIdx; i < targetIdx; i++){
+          const missing = panelMissing(TABS[i]);
+          if (missing){ toast(`Missing on ${TABS[i]}: ${missing}`, 'err'); return; }
+        }
+      }
+      goTab(b.dataset.tab);
+    });
+  });
+}
+function updateNextButton(){
+  const btn = document.getElementById('btn-next');
+  if (!btn) return;
+  const blocked = !!panelMissing(state.tab);
+  btn.disabled = blocked;
+  btn.classList.toggle('is-blocked', blocked);
+}
+function goTab(t){
+  state.tab = t;
+  const idx = TABS.indexOf(t);
+  document.querySelectorAll('.step').forEach(b => {
+    const i = TABS.indexOf(b.dataset.tab);
+    b.classList.toggle('active', i === idx);
+    b.classList.toggle('done', i < idx);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+  document.getElementById('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  const atEnd = t === 'send';
+  document.getElementById('btn-next').style.display = atEnd ? 'none' : 'inline-flex';
+  document.getElementById('btn-send').style.display = atEnd ? 'inline-flex' : 'none';
+  if (atEnd) { renderReview(); }
+  updateNextButton();
+  window.scrollTo({top:0, behavior:'smooth'});
+  saveState();
+}
+
+function bindNav(){
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    const i = TABS.indexOf(state.tab);
+    if (i > 0) goTab(TABS[i-1]);
+  });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    const missing = panelMissing(state.tab);
+    if (missing){ toast(`Missing: ${missing}`, 'err'); return; }
+    const i = TABS.indexOf(state.tab);
+    if (i < TABS.length-1) goTab(TABS[i+1]);
+  });
+}
+
+/* ========= Intake Modal ========= */
+function bindIntakeModal(){
+  const bg = document.getElementById('modal-intake');
+  const open = () => {
+    document.getElementById('intake-email-input').value = settings.intake || '';
+    document.getElementById('intake-cc-input').value = settings.cc || '';
+    bg.classList.add('show');
+  };
+  document.getElementById('btn-settings').addEventListener('click', open);
+  document.getElementById('edit-intake').addEventListener('click', open);
+  document.getElementById('modal-cancel').addEventListener('click', () => bg.classList.remove('show'));
+  document.getElementById('modal-save').addEventListener('click', () => {
+    settings.intake = document.getElementById('intake-email-input').value.trim() || DEFAULT_INTAKE;
+    settings.cc = document.getElementById('intake-cc-input').value.trim();
+    saveSettings();
+    bg.classList.remove('show');
+    toast('Intake email saved','ok');
+  });
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('show'); });
+}
+
+/* ========= Reset ========= */
+function bindReset(){
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (!confirm('Clear the entire form? This cannot be undone.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+}
+
+/* ========= Apply state to UI on load ========= */
+function applyStateToUI(){
+  Object.entries(FIELD_MAP).forEach(([id,key]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = state[key] || '';
+  });
+  document.getElementById('mail-same').checked = !!state.mailSame;
+  if (state.mailSame) document.getElementById('mail-addr').disabled = true;
+
+  syncChipsActive('chips-source','source','single');
+  syncChipsActiveObj('chips-finder','finder');
+  syncLossTiles();
+  syncChipsActive('chips-loss-where','lossWhere','multi');
+  Object.keys(state.yn).forEach(k => syncYN(k));
+
+  renderPhotos('photo-receipts-grid','photosReceipts');
+
+  document.getElementById('source-other-wrap').style.display = state.source === 'Other' ? 'block' : 'none';
+  document.getElementById('source-referral-wrap').style.display = state.source === 'Referral' ? 'block' : 'none';
+  document.getElementById('finder-other-wrap').style.display = state.finder === 'other' ? 'block' : 'none';
+}
+
+/* ========= Updates ========= */
+function postUpdate(){
+  document.getElementById('source-other-wrap').style.display = state.source === 'Other' ? 'block' : 'none';
+  document.getElementById('source-referral-wrap').style.display = state.source === 'Referral' ? 'block' : 'none';
+  document.getElementById('finder-other-wrap').style.display = state.finder === 'other' ? 'block' : 'none';
+  updateAll();
+  saveState();
+}
+function updateAll(){
+  updateProgress();
+  updateTabDots();
+  updateNextButton();
+  if (state.tab === 'send') renderReview();
+}
+
+/* ========= Progress ========= */
+function requiredChecklist(){
+  const isEMS = EMS_TYPES.includes(state.lossType);
+  return [
+    {tab:'intake', ok: !!state.source, label: 'How heard about us'},
+    {tab:'intake', ok: !!state.finder, label: 'Who found the claim'},
+    {tab:'intake', ok: !!state.manager, label: 'Primary claim manager'},
+    {tab:'intake', ok: !!state.manager2, label: 'Secondary claim manager'},
+    {tab:'insured', ok: !!state.insName, label: 'Insured name'},
+    {tab:'insured', ok: !!state.insPhone, label: 'Insured phone'},
+    {tab:'insured', ok: !!state.insEmail, label: 'Insured email'},
+    {tab:'insured', ok: !!state.propAddr, label: 'Property address'},
+    {tab:'insured', ok: state.mailSame || !!state.mailAddr, label: 'Mailing address'},
+    {tab:'claim', ok: !!state.lossType, label: 'Type of loss'},
+    {tab:'claim', ok: !!(state.lossWhere && state.lossWhere.length), label: 'Where the loss occurred'},
+    {tab:'claim', ok: !!state.causeOfLoss, label: 'Cause of loss'},
+    {tab:'claim', ok: !!state.damages, label: 'Damages'},
+    {tab:'claim', ok: !!state.mitigateHow, label: 'How insured mitigated'},
+    {tab:'claim', ok: !!state.yn.repairs, label: 'Repairs made?'},
+    {tab:'claim', ok: !!state.yn.mold, label: 'Mold suspected?'},
+    {tab:'claim', ok: !!state.yn.supplemental, label: 'Supplement to existing claim?'},
+    {tab:'claim', ok: !!state.yn['prior-claim'], label: 'Prior overlapping claims?'},
+    {tab:'claim', ok: !!state.yn.filed, label: 'Claim filed with carrier?'},
+    {tab:'claim', ok: !!state.yn.inspected, label: 'IA inspection taken place?'},
+    ...(isEMS ? [
+      {tab:'claim', ok: !!state.yn.receipts, label: 'EMS — receipts/invoices?'},
+      {tab:'claim', ok: !!state.yn['temp-repairs'], label: 'EMS — temp repairs?'},
+      {tab:'claim', ok: !!state.yn['resto-hired'], label: 'EMS — restoration hired?'},
+      {tab:'claim', ok: !!state.yn['resto-rec'], label: 'EMS — recommending resto?'},
+    ] : []),
+  ];
+}
+function panelMissing(tab){
+  const c = requiredChecklist().find(c => c.tab === tab && !c.ok);
+  return c ? c.label : null;
+}
+
+function updateProgress(){
+  const checklist = requiredChecklist();
+  const done = checklist.filter(c => c.ok).length;
+  const pct = Math.round((done / checklist.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-count').textContent = pct + '% complete';
+  const labels = {intake:'Intake',insured:'Insured',claim:'Claim',send:'Send'};
+  document.getElementById('progress-text').textContent = labels[state.tab] || '';
+}
+function updateTabDots(){ /* stepper shows progress via active/done states in goTab */ }
+
+/* ========= Shared summary builder ========= */
+function yesNoLabel(v){ return v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—'; }
+function val(v){ return (v && String(v).trim()) || null; }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function getSummarySections(){
+  const sections = [];
+  const add = (title, rows) => {
+    const filtered = rows.filter(r => r.v !== null && r.v !== undefined && r.v !== '' && !(Array.isArray(r.v) && !r.v.length));
+    if (filtered.length) sections.push({title, rows: filtered});
+  };
+
+  const sourceVal = state.source === 'Other' ? `Other — ${state.sourceOther || '?'}`
+                  : state.source === 'Referral' ? `Referral — ${state.sourceReferral || '?'}`
+                  : state.source;
+  const finderVal = state.finder === 'other' ? `Other — ${state.finderName || '?'}` : (FINDERS.find(f=>f.v===state.finder)||{}).label;
+  add('Intake', [
+    {k:'Heard about us', v: val(sourceVal)},
+    {k:'Who found', v: val(finderVal)},
+    {k:'Claim manager', v: val(state.manager)},
+    {k:'Secondary manager', v: val(state.manager2)},
+  ]);
+  add('Insured', [
+    {k:'Name', v: val(state.insName)},
+    {k:'Phone', v: val(state.insPhone)},
+    {k:'Email', v: val(state.insEmail)},
+    {k:'Additional', v: val([state.altName, state.altPhone, state.altEmail].filter(Boolean).join(' · '))},
+    {k:'Property', v: val(state.propAddr)},
+    {k:'Mailing', v: state.mailSame ? 'Same as property' : val(state.mailAddr)},
+  ]);
+  const lossLabel = state.lossType === 'other' ? `Other — ${state.lossOther || '?'}` : (LOSS_TYPES.find(l=>l.v===state.lossType)||{}).label;
+  add('Claim', [
+    {k:'Type of loss', v: val(lossLabel)},
+    {k:'Loss location', v: state.lossWhere && state.lossWhere.length ? state.lossWhere : null},
+    {k:'Location notes', v: val(state.lossWhereNotes)},
+    {k:'Cause of loss', v: val(state.causeOfLoss)},
+    {k:'Damages', v: val(state.damages)},
+    {k:'Mitigation', v: val(state.mitigateHow)},
+    {k:'Repairs made?', v: state.yn.repairs ? yesNoLabel(state.yn.repairs) + (state.yn.repairs==='yes' && state.repairsWhat ? ` — ${state.repairsWhat}` : '') : null},
+    {k:'Mold suspected?', v: state.yn.mold ? yesNoLabel(state.yn.mold) + (state.yn.mold==='yes' && state.moldWhere ? ` — ${state.moldWhere}` : '') : null},
+    {k:'Mold tested?', v: state.yn['mold-test'] ? yesNoLabel(state.yn['mold-test']) + (state.yn['mold-test']==='yes' && state.moldTestName ? ` — ${state.moldTestName}` : '') : null},
+    {k:'Filed?', v: state.yn.filed ? yesNoLabel(state.yn.filed) + (state.yn.filed==='yes' && state.claimNo ? ` (#${state.claimNo})` : '') : null},
+    {k:'Supplemental claim?', v: state.yn.supplemental ? yesNoLabel(state.yn.supplemental) + (state.yn.supplemental==='yes' && state.supplementalNote ? ` — ${state.supplementalNote}` : '') : null},
+    {k:'Prior overlapping claim?', v: state.yn['prior-claim'] ? yesNoLabel(state.yn['prior-claim']) + (state.yn['prior-claim']==='yes' && state.priorClaimNote ? ` — ${state.priorClaimNote}` : '') : null},
+    {k:'IA inspection?', v: state.yn.inspected ? yesNoLabel(state.yn.inspected) + (state.yn.inspected==='yes' && (state.iaDate || state.iaName) ? ` — ${[state.iaDate, state.iaName].filter(Boolean).join(' · ')}` : '') : null},
+    {k:'Carrier rep', v: val(state.repContact)},
+  ]);
+  if (EMS_TYPES.includes(state.lossType)){
+    add('EMS', [
+      {k:'Receipts/invoices', v: state.yn.receipts ? yesNoLabel(state.yn.receipts) + (state.photosReceipts.length ? ` (${state.photosReceipts.length} photos)` : '') : null},
+      {k:'Temp repairs', v: state.yn['temp-repairs'] ? yesNoLabel(state.yn['temp-repairs']) + (state.yn['temp-repairs']==='yes' && state.tempRepairsWhat ? ` — ${state.tempRepairsWhat}` : '') : null},
+      {k:'Restoration hired', v: state.yn['resto-hired'] ? yesNoLabel(state.yn['resto-hired']) + (state.yn['resto-hired']==='yes' && state.restoHiredName ? ` — ${state.restoHiredName}` : '') : null},
+      {k:'Recommending resto', v: state.yn['resto-rec'] ? yesNoLabel(state.yn['resto-rec']) + (state.yn['resto-rec']==='yes' && state.restoRecName ? ` — ${state.restoRecName}` : '') : null},
+    ]);
+  }
+  return sections;
+}
+
+function renderReview(){
+  const sections = getSummarySections();
+  const rows = [];
+  sections.forEach(s => {
+    rows.push(`<h4>${escHtml(s.title)}</h4>`);
+    s.rows.forEach(r => {
+      const valStr = Array.isArray(r.v) ? r.v.join(', ') : String(r.v);
+      const escaped = escHtml(valStr).replace(/\n/g,'<br>');
+      rows.push(`<div class="r-row"><span class="r-k">${escHtml(r.k)}</span><span class="r-v multi">${escaped}</span></div>`);
+    });
+  });
+  if (!rows.length) rows.push('<div class="r-v empty">No data entered yet.</div>');
+  document.getElementById('review-output').innerHTML = rows.join('');
+}
+
+function hasMinimumData(){
+  return requiredChecklist().every(c => c.ok);
+}
+function firstMissingField(){
+  const c = requiredChecklist().find(c => !c.ok);
+  return c ? c.label : null;
+}
+
+/* ========= Send / Plain text body ========= */
+function buildPlainTextBody(){
+  const L = ['RECORD OF LOSS', `Submitted: ${new Date().toLocaleString()}`];
+  getSummarySections().forEach(s => {
+    L.push(''); L.push(`— ${s.title.toUpperCase()} —`);
+    s.rows.forEach(r => {
+      const v = Array.isArray(r.v) ? r.v.join(', ') : r.v;
+      L.push(`${r.k}: ${v}`);
+    });
+  });
+  return L.join('\n');
+}
+
+function buildPrintableHTML(){
+  const sections = getSummarySections();
+  const subject = `${state.insName || 'Unknown Insured'}${state.lossType ? ' · ' + ((LOSS_TYPES.find(l=>l.v===state.lossType)||{}).label || '') : ''}`;
+  const stamp = new Date().toLocaleString();
+
+  const reviewHTML = sections.map(s => {
+    const rowsHTML = s.rows.map(r => {
+      const valStr = Array.isArray(r.v) ? r.v.join(', ') : String(r.v);
+      return `<div class="r-row"><span class="r-k">${escHtml(r.k)}</span><span class="r-v multi">${escHtml(valStr).replace(/\n/g,'<br>')}</span></div>`;
+    }).join('');
+    return `<div class="pr-sect"><h4>${escHtml(s.title)}</h4>${rowsHTML}</div>`;
+  }).join('') || '<div class="r-v empty">No data entered.</div>';
+
+  const photosCard = state.photosReceipts.length ? `
+    <div class="card">
+      <div class="card-h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Receipts &amp; Invoices (${state.photosReceipts.length})
+      </div>
+      <div class="card-b">
+        <div class="pr-photos">${state.photosReceipts.map(src => `<img src="${src}" alt="receipt">`).join('')}</div>
+      </div>
+    </div>
+  ` : '';
+
+  return `
+    <div class="pr-doc">
+      <div class="pr-header">
+        <div class="pr-title">RECORD OF LOSS</div>
+        <div class="pr-meta">
+          <div class="pr-sub">Blueprint Claims · Field Intake</div>
+          <div class="pr-date">${escHtml(stamp)}</div>
+        </div>
+        <div class="pr-subject">${escHtml(subject)}</div>
+      </div>
+
+      <div class="review pr-grid">${reviewHTML}</div>
+
+      ${photosCard}
+
+      <div class="pr-footer">Generated ${escHtml(stamp)} · Blueprint Claims · Confidential</div>
+    </div>
+  `;
+}
+
+function pdfFilename(){
+  const who = (state.insName || 'Insured').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return `RecordOfLoss-${who}-${stamp}.pdf`;
+}
+
+function printSummary(){
+  try {
+    const doc = document.getElementById('print-modal-doc');
+    const modal = document.getElementById('print-modal');
+    if (!doc || !modal){ toast('Print modal missing','err'); return; }
+    doc.innerHTML = buildPrintableHTML();
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  } catch(e){
+    console.error('printSummary error', e);
+    toast('Could not open print preview — see console','err');
+  }
+}
+
+function closePrintModal(){
+  const modal = document.getElementById('print-modal');
+  if (modal) modal.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function bindPrintModal(){
+  const printBtn = document.getElementById('print-modal-print');
+  const closeBtn = document.getElementById('print-modal-close');
+  if (printBtn) printBtn.addEventListener('click', () => { try { window.print(); } catch(e){ toast('Print blocked','err'); } });
+  if (closeBtn) closeBtn.addEventListener('click', closePrintModal);
+}
+
+function buildSubject(){
+  const who = state.insName || 'Unknown Insured';
+  const loss = (LOSS_TYPES.find(l=>l.v===state.lossType)||{}).label || '';
+  return `ROL — ${who}${loss ? ' · ' + loss : ''}`;
+}
+
+function bindSendActions(){
+  document.getElementById('btn-send').addEventListener('click', sendIntake);
+  document.getElementById('btn-copy').addEventListener('click', copyBody);
+  document.getElementById('btn-print').addEventListener('click', printSummary);
+
+  // Copy fallback modal
+  const cm = document.getElementById('modal-copy');
+  document.getElementById('copy-modal-close').addEventListener('click', () => cm.classList.remove('show'));
+  document.getElementById('copy-modal-select').addEventListener('click', () => {
+    const ta = document.getElementById('copy-text');
+    ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    if (ok) toast('Copied','ok');
+  });
+  cm.addEventListener('click', e => { if (e.target === cm) cm.classList.remove('show'); });
+}
+
+async function sendIntake(){
+  if (!hasMinimumData()){
+    const missing = firstMissingField();
+    toast(missing ? `Missing: ${missing}` : 'Fill required fields first.','err');
+    return;
+  }
+  const body = buildPlainTextBody();
+  const subject = buildSubject();
+
+  // Try backend first. Falls back to mailto for local preview (file:// or no PHP).
+  const sendBtn = document.getElementById('btn-send');
+  if (sendBtn) sendBtn.disabled = true;
+  try {
+    const res = await fetch('submit.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        _hp: document.getElementById('hp-website')?.value || '',
+        subject, body,
+        insName: state.insName,
+        insPhone: state.insPhone,
+        insEmail: state.insEmail,
+        propAddr: state.propAddr,
+        lossType: state.lossType,
+        damages: state.damages,
+        photos: state.photosReceipts,
+      }),
+    });
+    let j = {};
+    try { j = await res.json(); } catch(e){}
+    if (res.ok && j.ok){
+      toast('Submitted to intake.', 'ok');
+      try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+      setTimeout(() => location.reload(), 1500);
+      return;
+    }
+    throw new Error(j.error || `HTTP ${res.status}`);
+  } catch (e){
+    console.warn('Backend submit unavailable, falling back to mailto:', e.message);
+    sendIntakeViaMailto(body);
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+function sendIntakeViaMailto(body){
+  const photoNote = state.photosReceipts.length
+    ? '\n\n[Photos attached — please send separately from your photos app; mail clients cannot embed them via this link.]'
+    : '';
+  const to = settings.intake || DEFAULT_INTAKE;
+  const cc = settings.cc ? `&cc=${encodeURIComponent(settings.cc)}` : '';
+  const url = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(buildSubject())}${cc}&body=${encodeURIComponent(body + photoNote)}`;
+
+  if (url.length > 1800){
+    const openEmpty = () => { window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(buildSubject())}${cc}`; };
+    const ok = () => { toast('Summary copied — paste into the email that opens.','ok'); openEmpty(); };
+    const fallback = () => { showCopyFallback(body); openEmpty(); };
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(body).then(ok).catch(() => legacyCopy(body, ok, fallback));
+    } else {
+      legacyCopy(body, ok, fallback);
+    }
+    return;
+  }
+  window.location.href = url;
+  toast('Opening your email client…','ok');
+  promptClearAfterSend();
+}
+
+/* After mailto fires, ask the adjuster to wipe the form so the next intake on
+   this device doesn't see the previous insured's PII. 4s gives the mail client
+   time to open before the confirm dialog blocks the page. */
+function promptClearAfterSend(){
+  setTimeout(() => {
+    if (confirm('Email opened. Clear this form now to start a new intake?\n\n(Recommended — keeps the previous claim’s data off this device.)')){
+      try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+      location.reload();
+    }
+  }, 4000);
+}
+
+function copyBody(){
+  const body = buildPlainTextBody();
+  const ok = () => toast('Summary copied to clipboard','ok');
+  const fallback = () => showCopyFallback(body);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(body).then(ok).catch(() => legacyCopy(body, ok, fallback));
+  } else {
+    legacyCopy(body, ok, fallback);
+  }
+}
+
+function legacyCopy(text, onOk, onFail){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+  ok ? onOk() : onFail();
+}
+
+function showCopyFallback(text){
+  const cm = document.getElementById('modal-copy');
+  document.getElementById('copy-text').value = text;
+  cm.classList.add('show');
+}
+
+/* ========= Toast ========= */
+let toastT;
+function toast(msg, type){
+  const t = document.getElementById('toast');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ========= Go ========= */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
